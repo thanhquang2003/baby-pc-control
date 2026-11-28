@@ -49,20 +49,25 @@
       "type": "upgrade",
       "priority": "medium",
       "complexity": "medium",
-      "status": "in-progress",
+      "status": "done",
       "depends_on": [],
       "blocks_feature": null,
       "assigned_session": "2026-11-28T09:12:36.136Z",
       "started": "2026-11-28",
-      "completed_session": null,
-      "fix_commit": null,
-      "evidence": null,
+      "completed_session": "2026-11-28T09:21:17.261Z",
+      "fix_commit": "acf1156d19f923331f50c859c9cbef3af9f89d0e",
+      "evidence": "https://github.com/thanhquang2003/baby-pc-control/pull/12",
       "notes": null,
       "work_log": [
         {
           "session": "2026-11-28T09:12:36.136Z",
           "done": "Starting work.",
-          "remaining": "TBD"
+          "remaining": null
+        },
+        {
+          "session": "2026-11-28T09:21:17.261Z",
+          "done": "Done. Evidence: https://github.com/thanhquang2003/baby-pc-control/pull/12",
+          "remaining": null
         }
       ]
     }
