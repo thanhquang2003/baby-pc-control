@@ -10,8 +10,8 @@ from pathlib import Path
 from typing import Callable
 
 from .config import (
-    Config, ConfigCorrupt, ConfigError, StudyWindow, load_config, prepare_data_dir,
-    save_config,
+    Config, ConfigCorrupt, ConfigError, StudyWindow, app_blocking_enabled,
+    load_config, prepare_data_dir, save_config, set_app_blocking,
 )
 from .blocklist import GAME_PRESETS, normalize_app, normalize_site
 from .timer import UsageTracker
@@ -146,6 +146,10 @@ class AdminSession:
         self._apply(replace(self.config, study_windows=windows))
 
     # --- blocked apps and websites ---------------------------------------
+    def set_app_blocking(self, enabled: bool) -> None:
+        self._require_auth()
+        set_app_blocking(enabled, self.base)
+
     def add_blocked_app(self, text: str) -> str:
         """Block an app by name or path ('steam', 'C:\\...\\Steam.exe'). Returns
         the stored name."""
@@ -376,6 +380,15 @@ def run_ui(base: Path | None = None) -> None:
         # Blocking tab: games/apps and websites
         tab = ttk.Frame(notebook, padding=12)
         notebook.add(tab, text="Chặn")
+        block_apps = tk.BooleanVar(value=app_blocking_enabled(session.base))
+
+        def toggle_apps():
+            enabled = block_apps.get()
+            if not guarded(lambda: session.set_app_blocking(enabled)):
+                block_apps.set(app_blocking_enabled(session.base))
+
+        ttk.Checkbutton(tab, text="Bật chặn game / ứng dụng",
+                        variable=block_apps, command=toggle_apps).pack(anchor="w")
 
         def blocklist_section(parent, title, getter, add_text, remove_at, hint):
             frame = ttk.LabelFrame(parent, text=title, padding=8)

@@ -41,6 +41,30 @@
           "note": "Done: skeleton, venv gate, build/install scripts"
         }
       ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "Toggle game blocking from Parent settings and lock screen",
+      "description": "Persist an app and game blocking toggle without clearing the blocklist. Provide it in Parent settings and on the lock screen, with parent password verification on the lock screen. Preserve website blocking and time limits.",
+      "type": "upgrade",
+      "priority": "medium",
+      "complexity": "medium",
+      "status": "in-progress",
+      "depends_on": [],
+      "blocks_feature": null,
+      "assigned_session": "2026-11-28T09:12:36.136Z",
+      "started": "2026-11-28",
+      "completed_session": null,
+      "fix_commit": null,
+      "evidence": null,
+      "notes": null,
+      "work_log": [
+        {
+          "session": "2026-11-28T09:12:36.136Z",
+          "done": "Starting work.",
+          "remaining": "TBD"
+        }
+      ]
     }
   ]
 }

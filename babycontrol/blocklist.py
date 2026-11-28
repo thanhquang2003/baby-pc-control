@@ -100,14 +100,15 @@ def normalize_site(text: str) -> str:
     return host
 
 
-def effective_blocklist(config, parent_mode: bool) -> tuple[list[str], list[str]]:
+def effective_blocklist(config, parent_mode: bool,
+                        apps_enabled: bool = True) -> tuple[list[str], list[str]]:
     """(apps, sites) to enforce right now.
 
     Nothing is blocked in parent mode (the parent is using the PC) or before a
     parent password exists (setup not finished)."""
     if parent_mode or not config.password_hash:
         return [], []
-    return list(config.blocked_apps), list(config.blocked_sites)
+    return list(config.blocked_apps) if apps_enabled else [], list(config.blocked_sites)
 
 
 # --- hosts file ----------------------------------------------------------------
