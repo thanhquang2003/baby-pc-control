@@ -16,13 +16,15 @@ import io
 import os
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
 from datetime import datetime
 
+from .app_blocking import serve_app_blocking
 from .blocklist import effective_blocklist, flush_dns, kill_blocked, sync_hosts
-from .config import load_config, prepare_data_dir
+from .config import app_blocking_enabled, load_config, prepare_data_dir
 from .timer import UsageTracker
 from .watchdog import Action, SessionInfo, Watchdog
 
@@ -148,12 +150,20 @@ class BabyControlService(win32serviceutil.ServiceFramework if sys.platform == "w
     def __init__(self, args):
         win32serviceutil.ServiceFramework.__init__(self, args)
         self._stop_event = win32event.CreateEvent(None, 0, 0, None)
+        self._app_blocking_stop = threading.Event()
         self._watchdog = Watchdog()
         self._tracker = UsageTracker()     # read-only use: is parent mode active?
 
     def SvcStop(self):
         self.ReportServiceStatus(win32service.SERVICE_STOP_PENDING)
+        self._app_blocking_stop.set()
         win32event.SetEvent(self._stop_event)
+
+    def _serve_app_blocking(self) -> None:
+        try:
+            serve_app_blocking(self._app_blocking_stop)
+        except Exception as exc:
+            log_error(f"app-blocking service channel failed: {exc}")
 
     def SvcDoRun(self):
         servicemanager.LogInfoMsg("BabyControl service started")
@@ -161,6 +171,7 @@ class BabyControlService(win32serviceutil.ServiceFramework if sys.platform == "w
             prepare_data_dir()
         except Exception as exc:
             log_error(f"prepare_data_dir failed: {exc}")
+        threading.Thread(target=self._serve_app_blocking, daemon=True).start()
         while win32event.WaitForSingleObject(self._stop_event, CYCLE_SECONDS * 1000) \
                 != win32event.WAIT_OBJECT_0:
             try:
@@ -181,7 +192,11 @@ class BabyControlService(win32serviceutil.ServiceFramework if sys.platform == "w
         except Exception:
             return
         parent_mode = self._tracker.pause_remaining(datetime.now()) > 0
-        apps, sites = effective_blocklist(config, parent_mode)
+        try:
+            apps_enabled = app_blocking_enabled()
+        except OSError:
+            apps_enabled = True
+        apps, sites = effective_blocklist(config, parent_mode, apps_enabled)
         kill_blocked(apps)
         sync_hosts(sites, flush=flush_dns)
 

@@ -11,7 +11,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from .config import ConfigCorrupt, ConfigError, load_config
+from .app_blocking import DENIED, SAVED, request_app_blocking
+from .config import ConfigCorrupt, ConfigError, app_blocking_enabled, load_config
 from .controller import (
     DEFAULT_PARENT_MINUTES, MAX_PARENT_MINUTES, KioskController, View, parse_minutes,
 )
@@ -54,10 +55,12 @@ class KioskApp:
         self._hud_visible = False
         self._hud_state = None
         self.answer_entry = None
+        self.apps_enabled = True
 
         self.root = tk.Tk()
         self.root.withdraw()
         self.overlay = self._build_overlay()
+        self._refresh_app_blocking()
         self.hud = self._build_hud()
 
     # --- construction ---------------------------------------------------
@@ -84,8 +87,10 @@ class KioskApp:
                   command=self._on_override).pack(side="left")
         tk.Button(self.footer, text="Bố mẹ dùng máy",
                   command=self._on_parent_mode).pack(side="left", padx=6)
-        self.override_msg = tk.Label(self.footer, text="", bg=BG, fg="#ff8a80")
-        self.override_msg.pack(side="left", padx=8)
+        self.app_block_button = tk.Button(self.footer, command=self._on_app_blocking)
+        self.app_block_button.pack(side="left")
+        self.override_msg = tk.Label(win, text="", bg=BG, fg="#ffcf80")
+        self.override_msg.place(relx=0.5, rely=0.99, anchor="s")
         return win
 
     def _build_hud(self):
@@ -245,6 +250,32 @@ class KioskApp:
     def _on_parent_mode(self) -> None:
         self._parent_action(self.controller.parent_pause)
 
+    def _refresh_app_blocking(self) -> None:
+        try:
+            self.apps_enabled = app_blocking_enabled(self.base)
+            config = self.controller.config
+            available = config is not None and bool(config.password_hash)
+        except OSError:
+            available = False
+        self.app_block_button.config(
+            text="Tắt chặn game / ứng dụng" if self.apps_enabled else "Bật chặn game / ứng dụng",
+            state="normal" if available and sys.platform == "win32" else "disabled",
+        )
+
+    def _on_app_blocking(self) -> None:
+        enabled = not self.apps_enabled
+        password = self.pw_entry.get()
+        self.pw_entry.delete(0, "end")
+        result = request_app_blocking(enabled, password)
+        self._refresh_app_blocking()
+        if result == SAVED:
+            message = "Đã bật chặn game / ứng dụng" if enabled else "Đã tắt chặn game / ứng dụng"
+        elif result == DENIED:
+            message = "Sai mật khẩu"
+        else:
+            message = "Không cập nhật được chế độ chặn"
+        self.override_msg.config(text=message)
+
     def _on_end_parent(self) -> None:
         self.controller.end_parent_mode()
         self._tick(reschedule=False)
@@ -270,6 +301,7 @@ class KioskApp:
                 self.controller.set_config(None)   # tampered/deleted: lock
             except (ConfigError, OSError, ValueError):
                 pass   # transient read problem: keep the last good config
+            self._refresh_app_blocking()
         self._render(self.controller.update())
         if reschedule:
             self.root.after(1000, self._tick)

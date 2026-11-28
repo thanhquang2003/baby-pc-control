@@ -43,6 +43,24 @@ def usage_dir(base: Path | None = None) -> Path:
     return (base or data_dir()) / "usage"
 
 
+def app_blocking_enabled(base: Path | None = None) -> bool:
+    marker = (base or data_dir()) / "app-blocking.disabled"
+    try:
+        marker.stat()
+    except FileNotFoundError:
+        return True
+    return False
+
+
+def set_app_blocking(enabled: bool, base: Path | None = None) -> None:
+    """Store the switch in the protected directory alongside the blocklist."""
+    marker = (base or data_dir()) / "app-blocking.disabled"
+    if enabled:
+        marker.unlink(missing_ok=True)
+    else:
+        marker.touch()
+
+
 def parse_hhmm(value: str) -> time:
     try:
         hour, minute = value.split(":")

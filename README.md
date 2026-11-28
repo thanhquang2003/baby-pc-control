@@ -113,8 +113,12 @@ Tất cả chỉnh qua `babycontrol-admin.exe`, gồm năm tab:
 | Cài đặt | Phút mỗi ngày (1–1440), lớp (1–12), số câu Toán, số câu Tiếng Anh mỗi lần (0–50, tổng ít nhất 1), chặn Task Manager |
 | Giờ học | Thêm hoặc xoá khung giờ theo ngày trong tuần và giờ bắt đầu, kết thúc |
 | Thời gian | Số phút đã dùng và còn lại hôm nay, cộng thêm giờ, nhật ký sử dụng |
-| Chặn | Danh sách game/ứng dụng (tên file `.exe`) và trang web (dán link) bị chặn; có nút thêm sẵn nhóm game phổ biến |
+| Chặn | Bật/tắt chặn game và ứng dụng, quản lý danh sách file `.exe` và trang web, thêm sẵn nhóm game phổ biến |
 | Mật khẩu | Đổi mật khẩu phụ huynh |
+
+Trên màn hình khóa, nhập mật khẩu phụ huynh rồi bấm **Bật chặn game / ứng dụng**
+hoặc **Tắt chặn game / ứng dụng**. Công tắc giữ nguyên danh sách và chỉ áp dụng
+cho game và ứng dụng. Chặn trang web và giới hạn giờ vẫn hoạt động theo cài đặt.
 
 Thay đổi có hiệu lực trong khoảng 10 giây, không cần khởi động lại.
 
